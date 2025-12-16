@@ -1,7 +1,15 @@
+'use client'
+
+import { useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
+import { Search, X, Filter, Grid3x3, List, SlidersHorizontal } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 
 // Menu data extracted from user's menu images
 const menuCategories = [
@@ -707,73 +715,314 @@ const menuCategories = [
   },
 ]
 
+// Flatten all items for filtering
+const allItems = menuCategories.flatMap((category) =>
+  category.items.map((item) => ({
+    ...item,
+    categoryName: category.name,
+  }))
+)
+
+// Get unique categories
+const uniqueCategories = Array.from(new Set(allItems.map((item) => item.category)))
+
+// Price range helper
+const parsePrice = (price: string): number => {
+  const match = price.match(/€(\d+\.?\d*)/)
+  return match ? parseFloat(match[1]) : 0
+}
+
 export default function MenuPage() {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 50])
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [showFilters, setShowFilters] = useState(false)
+
+  // Filter items
+  const filteredItems = useMemo(() => {
+    return allItems.filter((item) => {
+      // Search filter
+      const matchesSearch =
+        searchQuery === "" ||
+        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(searchQuery.toLowerCase())
+
+      // Category filter
+      const matchesCategory =
+        selectedCategories.length === 0 || selectedCategories.includes(item.category)
+
+      // Price filter
+      const itemPrice = parsePrice(item.price)
+      const matchesPrice = itemPrice >= priceRange[0] && itemPrice <= priceRange[1]
+
+      return matchesSearch && matchesCategory && matchesPrice
+    })
+  }, [searchQuery, selectedCategories, priceRange])
+
+  // Group filtered items by category
+  const groupedItems = useMemo(() => {
+    const grouped: Record<string, typeof allItems> = {}
+    filteredItems.forEach((item) => {
+      if (!grouped[item.categoryName]) {
+        grouped[item.categoryName] = []
+      }
+      grouped[item.categoryName].push(item)
+    })
+    return grouped
+  }, [filteredItems])
+
+  const toggleCategory = (category: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]
+    )
+  }
+
+  const clearFilters = () => {
+    setSearchQuery("")
+    setSelectedCategories([])
+    setPriceRange([0, 50])
+  }
+
+  const hasActiveFilters = searchQuery !== "" || selectedCategories.length > 0 || priceRange[1] < 50
+
   return (
     <main className="min-h-screen">
       <Navigation />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 bg-secondary">
-        <div className="container mx-auto px-6">
+      <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-20 bg-secondary">
+        <div className="container mx-auto px-4 sm:px-6">
           <div className="max-w-4xl mx-auto text-center">
-            <span className="text-primary text-sm tracking-[0.3em] uppercase font-medium mb-4 block">Our Menu</span>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-secondary-foreground mb-6">
+            <span className="text-primary text-xs sm:text-sm tracking-[0.3em] uppercase font-medium mb-3 sm:mb-4 block">
+              Our Menu
+            </span>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-secondary-foreground mb-4 sm:mb-6">
               Traditional Flavors
             </h1>
-            <p className="text-xl text-secondary-foreground/80 leading-relaxed">
+            <p className="text-base sm:text-xl text-secondary-foreground/80 leading-relaxed px-2">
               Discover authentic Eritrean and Ethiopian cuisine crafted with passion
             </p>
           </div>
         </div>
       </section>
 
-      {/* Menu Categories */}
-      <section className="py-20 bg-background">
-        <div className="container mx-auto px-6">
-          {menuCategories.map((category, index) => (
-            <div key={category.name} className={cn("mb-20", index !== 0 && "pt-20 border-t border-border")}>
-              <div className="max-w-6xl mx-auto">
-                {/* Category Header */}
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-4">
-                    {category.name}
-                  </h2>
-                  {category.image && (
-                    <div className="max-w-xl mx-auto mt-8 mb-8">
-                      
-                    </div>
-                  )}
-                </div>
+      {/* Sticky Filter Bar */}
+      <section className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+        <div className="container mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Search and Controls */}
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-3 sm:mb-4">
+              {/* Search Input */}
+              <div className="relative flex-1 w-full">
+                <Search className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search dishes..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 sm:pl-10 pr-9 sm:pr-10 h-10 sm:h-11 text-sm sm:text-base"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors touch-manipulation"
+                    aria-label="Clear search"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </div>
 
-                {/* Menu Items */}
-                <div className="space-y-6">
-                  {category.items.map((item) => (
-                    <div
-                      key={item.name}
-                      className="bg-card border border-border p-6 hover:border-primary transition-colors group"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-xl font-serif font-semibold text-foreground group-hover:text-primary transition-colors">
-                              {item.name}
-                            </h3>
-                            <Badge variant="secondary" className="text-xs">
-                              {item.category}
-                            </Badge>
-                          </div>
-                          {item.description && (
-                            <p className="text-muted-foreground leading-relaxed">{item.description}</p>
-                          )}
-                        </div>
-                        <span className="text-primary font-semibold text-lg whitespace-nowrap">{item.price}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              {/* View Mode Toggle */}
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant={viewMode === "grid" ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => setViewMode("grid")}
+                  className="h-10 sm:h-11 w-10 sm:w-11 touch-manipulation"
+                  aria-label="Grid view"
+                >
+                  <Grid3x3 className="size-4" />
+                </Button>
+                <Button
+                  variant={viewMode === "list" ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => setViewMode("list")}
+                  className="h-10 sm:h-11 w-10 sm:w-11 touch-manipulation"
+                  aria-label="List view"
+                >
+                  <List className="size-4" />
+                </Button>
+                <Button
+                  variant={showFilters ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="h-10 sm:h-11 w-10 sm:w-11 touch-manipulation"
+                  aria-label="Toggle filters"
+                >
+                  <SlidersHorizontal className="size-4" />
+                </Button>
               </div>
             </div>
-          ))}
+
+            {/* Category Filters - Scrollable on Mobile */}
+            <div className="mb-3 sm:mb-4">
+              <div className="flex gap-2 overflow-x-auto pb-2 -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6 scrollbar-hide">
+                {uniqueCategories.map((category) => (
+                  <Badge
+                    key={category}
+                    variant={selectedCategories.includes(category) ? "default" : "outline"}
+                    className={cn(
+                      "cursor-pointer transition-all hover:scale-105 shrink-0 touch-manipulation text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5",
+                      selectedCategories.includes(category) && "bg-primary text-primary-foreground"
+                    )}
+                    onClick={() => toggleCategory(category)}
+                  >
+                    {category}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Advanced Filters */}
+            <AnimatePresence>
+              {showFilters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-border">
+                    <div className="flex-1 min-w-0">
+                      <label className="text-xs sm:text-sm font-medium mb-2 sm:mb-3 block">
+                        Price Range: €{priceRange[0]} - €{priceRange[1]}
+                      </label>
+                      <Slider
+                        value={priceRange}
+                        onValueChange={(value) => setPriceRange([value[0], value[1]])}
+                        min={0}
+                        max={50}
+                        step={1}
+                        className="w-full touch-manipulation"
+                      />
+                    </div>
+                    {hasActiveFilters && (
+                      <Button 
+                        variant="outline" 
+                        onClick={clearFilters} 
+                        className="h-10 sm:h-11 self-start sm:self-end w-full sm:w-auto touch-manipulation text-sm"
+                      >
+                        <X className="size-4 mr-2" />
+                        Clear Filters
+                      </Button>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Results Count */}
+            <div className="mt-3 sm:mt-4 text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center gap-2">
+              <span>
+                Showing {filteredItems.length} of {allItems.length} items
+              </span>
+              {hasActiveFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="h-auto p-1 sm:p-0 text-primary hover:text-primary/80 touch-manipulation text-xs sm:text-sm"
+                >
+                  Clear all
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Menu Items */}
+      <section className="py-8 sm:py-12 md:py-20 bg-background">
+        <div className="container mx-auto px-4 sm:px-6">
+          {Object.keys(groupedItems).length === 0 ? (
+            <div className="text-center py-12 sm:py-20">
+              <p className="text-lg sm:text-xl text-muted-foreground mb-4">No items found</p>
+              <Button variant="outline" onClick={clearFilters} className="touch-manipulation">
+                Clear all filters
+              </Button>
+            </div>
+          ) : (
+            Object.entries(groupedItems).map(([categoryName, items], categoryIndex) => (
+              <motion.div
+                key={categoryName}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: categoryIndex * 0.1 }}
+                className={cn(
+                  "mb-12 sm:mb-16 md:mb-20",
+                  categoryIndex !== 0 && "pt-12 sm:pt-16 md:pt-20 border-t border-border"
+                )}
+              >
+                <div className="max-w-6xl mx-auto">
+                  {/* Category Header */}
+                  <div className="text-center mb-8 sm:mb-12">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-semibold text-foreground mb-2 sm:mb-4 px-2">
+                      {categoryName}
+                    </h2>
+                  </div>
+
+                  {/* Menu Items Grid/List */}
+                  <div
+                    className={cn(
+                      viewMode === "grid"
+                        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
+                        : "space-y-4 sm:space-y-6"
+                    )}
+                  >
+                    <AnimatePresence mode="popLayout">
+                      {items.map((item, index) => (
+                        <motion.div
+                          key={item.name}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          transition={{ duration: 0.2, delay: index * 0.05 }}
+                          className={cn(
+                            "bg-card border border-border p-4 sm:p-5 md:p-6 hover:border-primary transition-all duration-300 group touch-manipulation",
+                            viewMode === "grid" && "hover:shadow-lg"
+                          )}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-2">
+                                <h3 className="text-lg sm:text-xl font-serif font-semibold text-foreground group-hover:text-primary transition-colors break-words">
+                                  {item.name}
+                                </h3>
+                                <Badge variant="secondary" className="text-xs shrink-0 w-fit">
+                                  {item.category}
+                                </Badge>
+                              </div>
+                              {item.description && (
+                                <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm break-words">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                            <span className="text-primary font-semibold text-base sm:text-lg whitespace-nowrap shrink-0 self-start sm:self-auto">
+                              {item.price}
+                            </span>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </motion.div>
+            ))
+          )}
         </div>
       </section>
 
