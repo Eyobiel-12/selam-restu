@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>New Reservation</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+    
+    <div style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px;">🍽️ New Reservation</h1>
+        <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 16px;">Selam Restaurant</p>
+    </div>
+    
+    <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
+        
+        <h2 style="color: #1f2937; margin-top: 0;">Reservation Details</h2>
+        
+        <div style="background: #f9fafb; padding: 20px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #d97706;">
+            <h3 style="color: #374151; margin-top: 0;">👤 Customer Information</h3>
+            <p style="margin: 5px 0;"><strong>Name:</strong> {{from_name}}</p>
+            <p style="margin: 5px 0;"><strong>Email:</strong> <a href="mailto:{{from_email}}" style="color: #d97706;">{{from_email}}</a></p>
+            <p style="margin: 5px 0;"><strong>Phone:</strong> <a href="tel:{{phone}}" style="color: #d97706;">{{phone}}</a></p>
+        </div>
+        
+        <div style="background: #f9fafb; padding: 20px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #d97706;">
+            <h3 style="color: #374151; margin-top: 0;">📅 Reservation Details</h3>
+            <p style="margin: 5px 0;"><strong>Date:</strong> {{date}}</p>
+            <p style="margin: 5px 0;"><strong>Time:</strong> {{time}}</p>
+            <p style="margin: 5px 0;"><strong>Number of Guests:</strong> {{guests}}</p>
+        </div>
+        
+        <div style="background: #fef3c7; padding: 20px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #f59e0b;">
+            <h3 style="color: #374151; margin-top: 0;">💬 Special Requests</h3>
+            <p style="margin: 0; white-space: pre-wrap;">{{message}}</p>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center;">
+            <p style="margin: 10px 0;">
+                <a href="mailto:{{from_email}}?subject=Reservation Confirmation - {{date}} at {{time}}" 
+                   style="display: inline-block; background-color: #d97706; color: #ffffff; padding: 12px 30px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 5px;">
+                    Reply to Customer
+                </a>
+            </p>
+            <p style="margin: 10px 0;">
+                <a href="tel:{{phone}}" 
+                   style="display: inline-block; background-color: #ffffff; color: #d97706; padding: 12px 30px; text-decoration: none; border-radius: 6px; font-weight: 600; border: 2px solid #d97706; margin: 5px;">
+                    Call Customer
+                </a>
+            </p>
+        </div>
+        
+    </div>
+    
+    <div style="background: #f9fafb; padding: 20px; text-align: center; border-radius: 0 0 8px 8px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="color: #6b7280; font-size: 12px; margin: 0;">
+            This is an automated email from Selam Restaurant reservation system.<br>
+            Please confirm this reservation within 24 hours.
+        </p>
+    </div>
+    
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Reservation - Selam Restaurant</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f5f5f5;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f5f5f5;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: bold;">🍽️ New Reservation</h1>
+                            <p style="margin: 10px 0 0 0; color: #ffffff; font-size: 16px; opacity: 0.9;">Selam Restaurant</p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="margin: 0 0 20px 0; color: #1f2937; font-size: 22px; font-weight: 600;">Reservation Details</h2>
+                            
+                            <!-- Customer Information -->
+                            <div style="background-color: #f9fafb; padding: 20px; border-radius: 6px; margin-bottom: 25px; border-left: 4px solid #d97706;">
+                                <h3 style="margin: 0 0 15px 0; color: #374151; font-size: 18px; font-weight: 600;">👤 Customer Information</h3>
+                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 140px;"><strong>Name:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">{{from_name}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;"><strong>Email:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px;">
+                                            <a href="mailto:{{from_email}}" style="color: #d97706; text-decoration: none;">{{from_email}}</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;"><strong>Phone:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px;">
+                                            <a href="tel:{{phone}}" style="color: #d97706; text-decoration: none;">{{phone}}</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- Reservation Details -->
+                            <div style="background-color: #f9fafb; padding: 20px; border-radius: 6px; margin-bottom: 25px; border-left: 4px solid #d97706;">
+                                <h3 style="margin: 0 0 15px 0; color: #374151; font-size: 18px; font-weight: 600;">📅 Reservation Details</h3>
+                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 140px;"><strong>Date:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">{{date}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;"><strong>Time:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">{{time}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;"><strong>Guests:</strong></td>
+                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">{{guests}} {{#if number_of_guests}}{{number_of_guests}}{{/if}}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- Special Requests -->
+                            {{#if message}}
+                            <div style="background-color: #fef3c7; padding: 20px; border-radius: 6px; margin-bottom: 25px; border-left: 4px solid #f59e0b;">
+                                <h3 style="margin: 0 0 15px 0; color: #374151; font-size: 18px; font-weight: 600;">💬 Special Requests</h3>
+                                <p style="margin: 0; color: #1f2937; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">{{message}}</p>
+                            </div>
+                            {{/if}}
+                            
+                            {{#if special_requests}}
+                            {{#if (ne special_requests "None")}}
+                            <div style="background-color: #fef3c7; padding: 20px; border-radius: 6px; margin-bottom: 25px; border-left: 4px solid #f59e0b;">
+                                <h3 style="margin: 0 0 15px 0; color: #374151; font-size: 18px; font-weight: 600;">💬 Special Requests</h3>
+                                <p style="margin: 0; color: #1f2937; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">{{special_requests}}</p>
+                            </div>
+                            {{/if}}
+                            {{/if}}
+                            
+                            <!-- Action Buttons -->
+                            <table role="presentation" style="width: 100%; border-collapse: collapse; margin-top: 30px;">
+                                <tr>
+                                    <td align="center" style="padding: 10px;">
+                                        <a href="mailto:{{from_email}}?subject=Reservation Confirmation - {{date}} at {{time}}&body=Dear {{from_name}},%0D%0A%0D%0AThank you for your reservation request..." 
+                                           style="display: inline-block; background-color: #d97706; color: #ffffff; padding: 12px 30px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px; margin: 5px;">
+                                            Reply to Customer
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center" style="padding: 10px;">
+                                        <a href="tel:{{phone}}" 
+                                           style="display: inline-block; background-color: #ffffff; color: #d97706; padding: 12px 30px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px; border: 2px solid #d97706; margin: 5px;">
+                                            Call Customer
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #f9fafb; padding: 25px 30px; text-align: center; border-radius: 0 0 8px 8px; border-top: 1px solid #e5e7eb;">
+                            <p style="margin: 0 0 10px 0; color: #6b7280; font-size: 12px;">
+                                This is an automated email from Selam Restaurant reservation system.
+                            </p>
+                            <p style="margin: 0; color: #9ca3af; font-size: 11px;">
+                                Please confirm this reservation within 24 hours.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

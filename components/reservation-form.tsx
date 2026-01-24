@@ -8,9 +8,15 @@ import * as z from "zod"
 import { motion, AnimatePresence } from "framer-motion"
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 import { toast } from "sonner"
+import emailjs from "@emailjs/browser"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+
+// EmailJS configuration
+const EMAILJS_SERVICE_ID = "service_v5vnf2h"
+const EMAILJS_TEMPLATE_ID = "template_vxrsmju"
+const EMAILJS_PUBLIC_KEY = "nmxU7-De4vgLwlx_b"
 
 const reservationSchema = z.object({
   name: z
@@ -36,6 +42,9 @@ export function ReservationForm() {
   useEffect(() => {
     // Set min date on client side only to avoid hydration mismatch
     setMinDate(new Date().toISOString().split("T")[0])
+    
+    // Initialize EmailJS
+    emailjs.init(EMAILJS_PUBLIC_KEY)
   }, [])
 
   const {
@@ -50,20 +59,53 @@ export function ReservationForm() {
 
   const onSubmit = async (data: ReservationFormData) => {
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      // Format date for display
+      const formattedDate = new Date(data.date).toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
 
-      console.log("Reservation submitted:", data)
+      // Prepare email template parameters
+      // These variables should match your EmailJS template (template_vxrsmju)
+      const templateParams = {
+        from_name: data.name,
+        from_email: data.email,
+        phone: data.phone,
+        date: formattedDate,
+        time: data.time,
+        guests: data.guests,
+        message: data.message || "No special requests",
+        // Additional fields for better email formatting
+        reservation_date: data.date,
+        reservation_time: data.time,
+        number_of_guests: data.guests,
+        special_requests: data.message || "None",
+        // Restaurant name for email context
+        restaurant_name: "Selam Restaurant",
+      }
+
+      // Send email via EmailJS
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        templateParams,
+        EMAILJS_PUBLIC_KEY
+      )
+
+      console.log("Reservation email sent successfully:", data)
       
       toast.success("Reservation Request Submitted!", {
-        description: "We'll contact you shortly to confirm your reservation.",
+        description: "We've received your reservation and will contact you shortly to confirm.",
         duration: 5000,
       })
 
       reset()
     } catch (error) {
+      console.error("EmailJS error:", error)
       toast.error("Something went wrong", {
-        description: "Please try again or call us directly.",
+        description: "Please try again or call us directly at (06) 85 41 95 34",
         duration: 5000,
       })
     }
